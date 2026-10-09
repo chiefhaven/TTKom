@@ -145,7 +145,7 @@
                 <!-- Payment Gateway Form -->
                 <form id="payment-method-form" method="post" action="{Text::url('order/buy/')}{$route2}/{$route3}">
                     <input type="hidden" name="gateway" id="gateway" value="">
-                    <input type="hidden" name="paychangu_phone" id="payment-phone" value="">
+                    <input type="hidden" name="mbira_phone" id="payment-phone" value="">
                     <input type="hidden" name="discount" value="{$discount|escape}">
                     {if $custom == '1' && $amount neq ''}
                         <input type="hidden" name="custom" value="1">
@@ -188,10 +188,10 @@
                 </div>
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="paychangu-phone">{Lang::T('Mobile Money Number')}</label>
-                        <input type="tel" id="paychangu-phone" class="form-control" autocomplete="tel" required
+                        <label for="mbira-phone">{Lang::T('Mobile Money Number')}</label>
+                        <input type="tel" id="mbira-phone" class="form-control" autocomplete="tel" required
                             data-customer-phone="{$_user['phonenumber']|escape}" aria-describedby="mobile-money-help">
-                        <p class="help-block" id="mobile-money-help">{Lang::T('Enter the number registered for the selected Mobile Money service. Authorize the PayChangu payment request on your phone.')}</p>
+                        <p class="help-block" id="mobile-money-help">{Lang::T('Enter the number registered for the selected Mobile Money service. Authorize the MbiiraPay payment request on your phone.')}</p>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -223,13 +223,13 @@
         var form = document.getElementById('payment-method-form');
         var gateway = document.getElementById('gateway');
         var paymentPhone = document.getElementById('payment-phone');
-        var phone = document.getElementById('paychangu-phone');
+        var phone = document.getElementById('mbira-phone');
         var modal = $('#mobile-money-modal');
         document.querySelectorAll('.payment-card').forEach(function (card) {
             card.addEventListener('click', function () {
                 gateway.value = card.dataset.gateway;
                 paymentPhone.value = '';
-                if (!/^paychangu_(airtel|mpamba)$/i.test(gateway.value)) {
+                if (!/^mbira_(airtel|mpamba)$/i.test(gateway.value)) {
                     form.requestSubmit();
                     return;
                 }

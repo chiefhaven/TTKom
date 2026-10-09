@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const source = fs.readFileSync(require('node:path').join(__dirname, '../ui/ui/scripts/paychangu-poll.js'), 'utf8');
+const source = fs.readFileSync(require('node:path').join(__dirname, '../ui/ui/scripts/mbira-poll.js'), 'utf8');
 
 function fixture() {
     const node = { dataset: { pollUrl: '/order/view/21/poll', orderUrl: '/order/view/21' }, textContent: '' };

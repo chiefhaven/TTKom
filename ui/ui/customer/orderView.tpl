@@ -137,16 +137,16 @@
             </div>
             {if $trx['status']==1}
                 <div class="panel-footer">
-                    {if strtolower($trx['gateway'])=='paychangu' && $trx['gateway_trx_id']}
-                        <p id="paychangu-payment-status" role="status" aria-live="polite"
+                    {if strtolower($trx['gateway'])=='mbira' && $trx['gateway_trx_id']}
+                        <p id="mbira-payment-status" role="status" aria-live="polite"
                             data-poll-url="{Text::url('order/view/', $trx['id'], '/poll')|escape}"
                             data-order-url="{Text::url('order/view/', $trx['id'])|escape}">
                             {Lang::T('Please authorize the Mobile Money request on your phone. Payment status is checked automatically.')}
                         </p>
-                        <script src="{$app_url}/ui/ui/scripts/paychangu-poll.js"></script>
+                        <script src="{$app_url}/ui/ui/scripts/mbira-poll.js"></script>
                     {/if}
                     <div class="btn-group btn-group-justified">
-                        {if strtolower($trx['gateway'])!='paychangu'}
+                        {if strtolower($trx['gateway'])!='mbira'}
                         <a href="{$trx['pg_url_payment']}" {if $trx['gateway']=='midtrans'} target="_blank" {/if}
                             class="btn btn-primary">{Lang::T('Pay Now')}</a>
                         {/if}

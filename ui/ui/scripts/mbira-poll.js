@@ -1,6 +1,6 @@
 (function () {
     'use strict';
-    var status = document.getElementById('paychangu-payment-status');
+    var status = document.getElementById('mbira-payment-status');
     if (!status) return;
     var deadline = Date.now() + 5 * 60 * 1000;
     var stopped = false;

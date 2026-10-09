@@ -1,9 +1,9 @@
 <?php
-/** Run offline with php -n tests/paychangu-verification.php. No DB or live API. */
+/** Run offline with php -n tests/mbira-verification.php. No DB or live API. */
 if (PHP_SAPI !== 'cli' || extension_loaded('curl')) {
     exit("Run using CLI PHP with -n (no cURL extension).\n");
 }
-$config = ['paychangu_secret_key' => 'offline-only'];
+$config = ['mbira_secret_key' => 'offline-only'];
 foreach (['CURLOPT_RETURNTRANSFER', 'CURLOPT_CUSTOMREQUEST', 'CURLOPT_TIMEOUT', 'CURLOPT_CONNECTTIMEOUT', 'CURLOPT_HTTPHEADER', 'CURLOPT_POSTFIELDS', 'CURLINFO_HTTP_CODE'] as $i => $name) {
     define($name, $i + 1);
 }
@@ -52,7 +52,7 @@ class Package {
         return self::$fail ? false : self::$invoice;
     }
 }
-require dirname(__DIR__) . '/system/paymentgateway/payChangu.php';
+require dirname(__DIR__) . '/system/paymentgateway/mbira.php';
 function check($value, $message) {
     if (!$value) { fwrite(STDERR, "FAIL $message\n"); exit(1); }
 }
@@ -65,57 +65,57 @@ function transaction() {
     return ORM::$current = new ORM([
         'id' => 21, 'status' => 1, 'gateway_trx_id' => 'PNB/test 21', 'price' => 1000,
         'user_id' => 1, 'routers' => 'radius', 'plan_id' => 7,
-        'gateway' => 'payChangu', 'payment_channel' => 'Airtel Money',
+        'gateway' => 'mbira', 'payment_channel' => 'Airtel Money',
     ]);
 }
 foreach (['pending', 'processing', '', 'unknown'] as $status) {
     $trx = transaction();
     $response = ['status' => 'success', 'data' => ['status' => $status]];
-    $result = paychangu_verify_payment($trx);
+    $result = mbira_verify_payment($trx);
     check($result['status'] === 'pending' && $trx['status'] === 1 && !Package::$calls, "pending $status");
-    check(end($requests)['url'] === 'https://api.paychangu.com/mobile-money/payments/PNB%2Ftest%2021/verify', 'stored charge verification URL');
+    check(end($requests)['url'] === 'https://api.mbira.com/mobile-money/payments/PNB%2Ftest%2021/verify', 'stored charge verification URL');
     check(end($requests)[CURLOPT_CUSTOMREQUEST] === 'GET', 'verify uses GET');
 }
 foreach (['success', 'successful', 'completed'] as $status) {
     $trx = transaction();
     $response = ['status' => 'success', 'data' => ['status' => $status, 'charge_id' => 'PNB/test 21', 'amount' => 1000, 'currency' => 'MK']];
-    $result = paychangu_verify_payment($trx);
+    $result = mbira_verify_payment($trx);
     check($result['status'] === 'paid' && $trx['status'] === 2 && $trx['trx_invoice'] === 'INV-OFFLINE', "paid $status");
-    check(Package::$calls === [[1, 'radius', 7, 'payChangu', 'Airtel Money']], 'correct package activation');
+    check(Package::$calls === [[1, 'radius', 7, 'mbira', 'Airtel Money']], 'correct package activation');
     $count = count($requests);
-    paychangu_verify_payment($trx);
+    mbira_verify_payment($trx);
     check(count(Package::$calls) === 1 && count($requests) === $count, 'already paid is idempotent');
     check(strpos(end(ORM::$locks)[0], 'RELEASE_LOCK') !== false, 'lock released');
 }
 foreach (['failed' => 3, 'declined' => 3, 'cancelled' => 4, 'expired' => 4] as $status => $expected) {
     $trx = transaction();
     $response = ['data' => ['status' => $status]];
-    check(paychangu_verify_payment($trx)['status'] === 'failed' && $trx['status'] === $expected && !Package::$calls, "terminal $status");
+    check(mbira_verify_payment($trx)['status'] === 'failed' && $trx['status'] === $expected && !Package::$calls, "terminal $status");
 }
 foreach (['http', 'curl', 'invalid-json'] as $error) {
     $trx = transaction();
     $response = $error === 'invalid-json' ? 'not-json' : ['data' => ['status' => 'success']];
     $httpCode = $error === 'http' ? 500 : 200;
     $curlError = $error === 'curl' ? 'offline timeout' : '';
-    check(paychangu_verify_payment($trx)['status'] === 'pending' && !Package::$calls && $trx['status'] === 1, "retry $error");
+    check(mbira_verify_payment($trx)['status'] === 'pending' && !Package::$calls && $trx['status'] === 1, "retry $error");
 }
 $httpCode = 200;
 $curlError = '';
 foreach (['charge_id' => 'another-charge', 'amount' => 999, 'currency' => 'USD'] as $field => $value) {
     $trx = transaction();
     $response = ['data' => ['status' => 'success', $field => $value]];
-    check(paychangu_verify_payment($trx)['status'] === 'error' && !Package::$calls && $trx['status'] === 1, "mismatch $field");
+    check(mbira_verify_payment($trx)['status'] === 'error' && !Package::$calls && $trx['status'] === 1, "mismatch $field");
 }
 $trx = transaction();
 $response = ['data' => ['status' => 'success']];
 Package::$invoice = 42;
-check(paychangu_verify_payment($trx)['status'] === 'paid' && $trx['trx_invoice'] === 'INV-BALANCE', 'balance ID resolves to invoice');
+check(mbira_verify_payment($trx)['status'] === 'paid' && $trx['trx_invoice'] === 'INV-BALANCE', 'balance ID resolves to invoice');
 $trx = transaction();
 ORM::$lockAvailable = false;
-check(paychangu_verify_payment($trx)['status'] === 'pending' && !Package::$calls, 'concurrent fulfillment is skipped');
+check(mbira_verify_payment($trx)['status'] === 'pending' && !Package::$calls, 'concurrent fulfillment is skipped');
 $trx = transaction();
 Package::$fail = true;
-check(paychangu_verify_payment($trx)['status'] === 'error' && $trx['status'] === 1, 'activation failure is not marked paid');
+check(mbira_verify_payment($trx)['status'] === 'error' && $trx['status'] === 1, 'activation failure is not marked paid');
 check(strpos(end(ORM::$locks)[0], 'RELEASE_LOCK') !== false, 'lock released after failure');
 
 // Exercise the actual controller poll route and ownership-scoped transaction lookup.

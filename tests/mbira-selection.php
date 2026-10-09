@@ -1,5 +1,5 @@
 <?php
-/** Offline integration regression: run with php -n tests/paychangu-selection.php CASE. */
+/** Offline integration regression: run with php -n tests/mbira-selection.php CASE. */
 if (PHP_SAPI !== 'cli' || extension_loaded('curl')) {
     exit("Run this offline fixture using CLI PHP with -n (no cURL extension).\n");
 }
@@ -9,33 +9,34 @@ $root = dirname(__DIR__);
 $PAYMENTGATEWAY_PATH = $root . '/system/paymentgateway';
 define('U', '/index.php?_route=');
 $config = [
-    'payment_gateway' => 'payChangu', 'enable_balance' => 'no',
-    'paychangu_secret_key' => 'offline-test-only',
-    'paychangu_airtel_id' => 'test-airtel-ref', 'paychangu_mpamba_id' => 'test-mpamba-ref',
+    'payment_gateway' => 'mbira', 'enable_balance' => 'no',
+    'mbira_secret_key' => 'offline-test-only',
+    'mbira_base_url' => 'https://api.mbira.test',
+    'mbira_airtel_id' => 'test-airtel-ref', 'mbira_mpamba_id' => 'test-mpamba-ref',
 ];
 $routes = ['order', 'buy', '1', '7'];
 $id_customer = 1;
 $_SESSION = [];
 $_POST = [
-    'gateway' => $case === 'mpamba' ? 'payChangu_mpamba' : 'payChangu_airtel',
-    'paychangu_phone' => $case === 'mpamba' ? '0888123456' : '0999123456',
+    'gateway' => $case === 'mpamba' ? 'mbira_mpamba' : 'mbira_airtel',
+    'mbira_phone' => $case === 'mpamba' ? '0888123456' : '0999123456',
     // A forged reference must not override the selected operator.
-    'paychangu_operator' => 'forged-reference', 'discount' => '50',
+    'mbira_operator' => 'forged-reference', 'discount' => '50',
 ];
 if ($case === 'custom') {
     $_POST['custom'] = '1';
     $_POST['amount'] = '2500';
 } elseif ($case === 'invalid-phone') {
-    $_POST['paychangu_phone'] = '2651';
+    $_POST['mbira_phone'] = '2651';
 } elseif ($case === 'disabled') {
     $config['payment_gateway'] = 'none';
 } elseif ($case === 'missing-ref') {
-    $config['paychangu_airtel_id'] = '';
+    $config['mbira_airtel_id'] = '';
 } elseif ($case === 'path') {
     $_POST['gateway'] = '../config';
 } elseif ($case === 'resume') {
-    $_POST = ['paychangu_phone' => '0888123456'];
-    $_SESSION['gateway'] = 'payChangu';
+    $_POST = ['mbira_phone' => '0888123456'];
+    $_SESSION['gateway'] = 'mbira';
 }
 
 class Lang { public static function T($text) { return $text; } }
@@ -70,7 +71,7 @@ class ORM implements ArrayAccess {
 }
 if ($case === 'resume') {
     ORM::$pending = new ORM([
-        'id' => 20, 'gateway' => 'payChangu', 'pg_url_payment' => '',
+        'id' => 20, 'gateway' => 'mbira', 'pg_url_payment' => '',
         'payment_channel' => 'TNM Mpamba', 'status' => 1,
     ]);
 }
@@ -97,7 +98,7 @@ if (!function_exists('curl_init')) {
 
 $rejected = false;
 ob_start();
-register_shutdown_function(function () use ($case, &$rejected, &$request) {
+register_shutdown_function(function () use ($case, &$rejected, &$request, &$config) {
     $output = ob_get_clean();
     $failure = error_get_last();
     $expectRejection = in_array($case, ['invalid-phone', 'disabled', 'missing-ref', 'path'], true);
@@ -115,11 +116,11 @@ register_shutdown_function(function () use ($case, &$rejected, &$request) {
             && strpos($output, 'data-poll-url="' . U . 'order/view/' . $last['id'] . '/poll"') !== false
             && strpos($output, 'XMLHttpRequest') !== false
             && ($payload['mobile_money_operator_ref_id'] ?? '') === ($mpamba ? 'test-mpamba-ref' : 'test-airtel-ref')
-            && ($payload['mobile'] ?? '') === ($mpamba ? '265888123456' : '265999123456')
+            && ($payload['mobile'] ?? '') === ($mpamba ? '0888123456' : '0999123456')
             && ($payload['amount'] ?? 0) == ($case === 'custom' ? 2500 : ($case === 'resume' ? 1000 : 950))
-            && $last['gateway'] === 'payChangu'
+            && $last['gateway'] === 'mbira'
             && $last['payment_channel'] === ($mpamba ? 'TNM Mpamba' : 'Airtel Money')
-            && $request['url'] === 'https://api.paychangu.com/mobile-money/payments/initialize';
+            && $request['url'] === rtrim($config['mbira_base_url'], '/') . '/mobile-money/payments/initialize';
     }
     echo ($valid ? 'PASS ' : 'FAIL ') . $case . "\n";
     if (!$valid) { exit(1); }
