@@ -78,7 +78,7 @@ foreach (['pending', 'processing', '', 'unknown'] as $status) {
 }
 foreach (['success', 'successful', 'completed'] as $status) {
     $trx = transaction();
-    $response = ['status' => 'success', 'data' => ['status' => $status, 'charge_id' => 'PNB/test 21', 'amount' => 1000, 'currency' => 'MWK']];
+    $response = ['status' => 'success', 'data' => ['status' => $status, 'charge_id' => 'PNB/test 21', 'amount' => 1000, 'currency' => 'MK']];
     $result = paychangu_verify_payment($trx);
     check($result['status'] === 'paid' && $trx['status'] === 2 && $trx['trx_invoice'] === 'INV-OFFLINE', "paid $status");
     check(Package::$calls === [[1, 'radius', 7, 'payChangu', 'Airtel Money']], 'correct package activation');
