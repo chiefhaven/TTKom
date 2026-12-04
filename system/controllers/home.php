@@ -233,9 +233,13 @@ if (isset($_GET['recharge']) && !empty($_GET['recharge'])) {
     }
 }
 
-if (!empty($_SESSION['nux-mac']) && !empty($_SESSION['nux-ip'] && $_c['hs_auth_method'] != 'hchap')) {
-    $ui->assign('nux_mac', $_SESSION['nux-mac']);
-    $ui->assign('nux_ip', $_SESSION['nux-ip']);
+$hasHotspotContext = !empty($_SESSION['nux-mac']) && !empty($_SESSION['nux-ip']);
+$isHotspotLogout = isset($_GET['mikrotik']) && $_GET['mikrotik'] == 'logout';
+if ($_c['hs_auth_method'] != 'hchap' && ($hasHotspotContext || $isHotspotLogout)) {
+    if ($hasHotspotContext) {
+        $ui->assign('nux_mac', $_SESSION['nux-mac']);
+        $ui->assign('nux_ip', $_SESSION['nux-ip']);
+    }
     $bill = ORM::for_table('tbl_user_recharges')->where('id', $_GET['id'])->where('username', $user['username'])->findOne();
     $p = ORM::for_table('tbl_plans')->where('id', $bill['plan_id'])->find_one();
     $dvc = Package::getDevice($p);
