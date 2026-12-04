@@ -1260,7 +1260,11 @@
             if (sectionTimeoutCheckbox.checked && (!timeoutDurationField.value || isNaN(
                     timeoutDurationField.value))) {
                 event.preventDefault();
-                alert('Please enter a valid session timeout duration.');
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Please enter a valid session timeout duration.',
+                    confirmButtonText: 'OK'
+                });
                 timeoutDurationField.focus();
             }
         });

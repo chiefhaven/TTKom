@@ -63,17 +63,25 @@
                     var otp = document.getElementById("otp").value;
 
                     if (phoneNumber.trim() === "") {
-                        alert("Phone number is required.");
-                        return false; // Prevent form submission
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Phone number is required.',
+                            confirmButtonText: 'OK'
+                        });
+                        return false;
                     }
 
                     if (otp.trim() === "") {
-                        alert("OTP code is required.");
-                        return false; // Prevent form submission
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'OTP code is required.',
+                            confirmButtonText: 'OK'
+                        });
+                        return false;
                     }
 
-                    // Set the phone number value in the hidden field
                     document.getElementById("hidden_phone").value = phoneNumber;
+                    return true;
                 }
             </script>
         </div>

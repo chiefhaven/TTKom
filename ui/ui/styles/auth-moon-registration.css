@@ -1,0 +1,195 @@
+.registration-auth {
+    min-height: 100vh;
+    background: #fff;
+    color: #616161;
+    font-family: "Open Sans", sans-serif;
+}
+
+.registration-auth .container-fluid,
+.registration-auth .row {
+    min-height: 100vh;
+}
+
+.registration-auth .bg {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    background-position: center;
+    background-size: cover;
+}
+
+.registration-auth .info {
+    max-width: 720px;
+    text-align: center;
+}
+
+.registration-auth .info h1 {
+    margin-bottom: 15px;
+    color: #fff;
+    font-size: 60px;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-shadow: 2px 0 #000;
+}
+
+.registration-auth .info p {
+    margin-bottom: 0;
+    color: #fff;
+    line-height: 28px;
+    text-shadow: 1px 1px #000;
+}
+
+.registration-auth .login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 15px;
+}
+
+.registration-auth .login-section {
+    width: 100%;
+    max-width: 370px;
+    max-height: 100vh;
+    margin: 0 auto;
+    padding: 20px 15px;
+    overflow-y: auto;
+    text-align: center;
+}
+
+.registration-auth .logo img {
+    max-width: 200px;
+    height: auto;
+}
+
+.registration-auth .login-section h4 {
+    margin: 18px 0 24px;
+    color: #333;
+}
+
+.registration-auth .form-container {
+    position: relative;
+    color: #616161;
+    text-align: left;
+}
+
+.registration-auth .form-group {
+    margin-bottom: 18px;
+}
+
+.registration-auth .auth-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #535353;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.registration-auth .form-control {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    color: #616161;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+.registration-auth .form-control:focus {
+    border-color: #4facfe;
+    outline: none;
+    box-shadow: none;
+}
+
+.registration-auth .submit-btn {
+    width: 100%;
+    padding: 13px 15px;
+    border: 0;
+    border-radius: 5px;
+    background-color: #4facfe;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.registration-auth .submit-btn:hover {
+    background-color: #00a9ef;
+}
+
+.registration-auth .submit-btn:active {
+    transform: scale(0.98);
+}
+
+.registration-auth .registration-info {
+    margin-bottom: 20px;
+    padding: 12px 15px;
+    border-radius: 5px;
+    background: #f8f8f8;
+    color: #616161;
+    font-size: 14px;
+    text-align: left;
+}
+
+.registration-auth .auth-links {
+    margin-top: 16px;
+    color: #535353;
+    text-align: center;
+}
+
+.registration-auth .auth-links a,
+.registration-auth .login-section > p a {
+    color: #535353;
+}
+
+.registration-auth footer {
+    position: static;
+    margin-top: 24px;
+    padding: 10px 0 0;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    text-align: center;
+}
+
+@media (max-width: 1200px) {
+    .registration-auth .info h1 {
+        font-size: 45px;
+    }
+}
+
+@media (max-width: 992px) {
+    .registration-auth .bg {
+        display: none;
+    }
+
+    .registration-auth .login-section {
+        max-width: 500px;
+    }
+}
+
+@media (max-width: 768px) {
+    .registration-auth .login {
+        padding: 15px;
+    }
+
+    .registration-auth .login-section {
+        max-height: none;
+        padding: 15px;
+        overflow: visible;
+    }
+
+    .registration-auth .login-section h4 {
+        font-size: 18px;
+    }
+
+    .registration-auth .form-control,
+    .registration-auth .submit-btn {
+        font-size: 15px;
+    }
+}

@@ -164,14 +164,14 @@ switch ($action) {
         }
         if (($routes['3'] ?? '') === 'poll') {
             // Reuse the ownership-scoped lookup above; never accept a client charge ID.
-            if (strcasecmp($trx['gateway'], 'mbira') !== 0) {
+            if (strcasecmp($trx['gateway'], 'paychangu') !== 0) {
                 http_response_code(400);
                 header('Content-Type: application/json; charset=utf-8');
                 echo json_encode(['status' => 'error', 'message' => 'Polling is not available for this gateway.']);
                 exit;
             }
-            require_once $PAYMENTGATEWAY_PATH . DIRECTORY_SEPARATOR . 'mbira.php';
-            mbira_poll_status($trx);
+            require_once $PAYMENTGATEWAY_PATH . DIRECTORY_SEPARATOR . 'payChangu.php';
+            paychangu_poll_status($trx);
         }
         // jika url kosong, balikin ke buy, kecuali cancel
         if ($trx['status'] == 1 && empty($trx['pg_url_payment']) && $routes['3'] != 'cancel') {
@@ -524,8 +524,8 @@ switch ($action) {
             $ui->assign('pgs', $pgs);
             $payment_options = [];
             foreach ($pgs as $pg) {
-                if (strcasecmp($pg, 'mbira') === 0) {
-                    $payment_options[] = ['value' => $pg . '_airtel', 'label' => 'Airtel Money'];
+                if (strcasecmp($pg, 'paychangu') === 0) {
+                    $payment_options[] = ['value' => $pg . '_airtel', 'label' => 'Airtel money'];
                     $payment_options[] = ['value' => $pg . '_mpamba', 'label' => 'TNM Mpamba'];
                 } elseif ($pg !== '' && $pg !== 'none') {
                     $payment_options[] = ['value' => $pg, 'label' => ucwords($pg)];
@@ -559,13 +559,13 @@ switch ($action) {
         }
     case 'buy':
         $gateway = _post('gateway');
-        $mbira_method = '';
-        if (is_string($gateway) && preg_match('/^mbira_(airtel|mpamba)$/i', $gateway, $matches)) {
-            $mbira_method = strtolower($matches[1]);
-            $gateway = 'mbira';
+        $paychangu_method = '';
+        if (is_string($gateway) && preg_match('/^paychangu_(airtel|mpamba)$/i', $gateway, $matches)) {
+            $paychangu_method = strtolower($matches[1]);
+            $gateway = 'payChangu';
             // Keep the installed filename/case as the gateway identity, not the operator alias.
             foreach (explode(',', $config['payment_gateway']) as $active_gateway) {
-                if (strcasecmp($active_gateway, 'mbira') === 0) {
+                if (strcasecmp($active_gateway, 'paychangu') === 0) {
                     $gateway = $active_gateway;
                     break;
                 }
@@ -596,9 +596,9 @@ switch ($action) {
         run_hook('customer_buy_plan'); #HOOK
         include $PAYMENTGATEWAY_PATH . DIRECTORY_SEPARATOR . $gateway . '.php';
         call_user_func($gateway . '_validate_config');
-        if ($mbira_method !== '') {
-            $operator = mbira_payment_operator($mbira_method);
-            if (!$operator || empty($operator['ref_id']) || !mbira_normalize_phone(_post('mbira_phone'))) {
+        if ($paychangu_method !== '') {
+            $operator = paychangu_payment_operator($paychangu_method);
+            if (!$operator || empty($operator['ref_id']) || !paychangu_normalize_phone(_post('paychangu_phone'))) {
                 r2(getUrl('order/gateway/') . $routes[2] . '/' . $routes[3], 'w',
                     Lang::T('Please enter a valid Malawi mobile number and select a configured Mobile Money operator.'));
                 break;
@@ -620,6 +620,9 @@ switch ($action) {
                     ->find_one();
                 if ($d) {
                     if ($d['pg_url_payment']) {
+                        if (strcasecmp($d['gateway'], 'paychangu') === 0 && $paychangu_method !== '') {
+                            paychangu_modal_response($d, 'pending', 'You already have a pending payment. Checking that payment; no new request has been sent.');
+                        }
                         r2(getUrl('order/view/') . $d['id'], 'w', Lang::T("You already have unpaid transaction, cancel it or pay it."));
                     } else {
                         if ($gateway == $d['gateway']) {
@@ -665,6 +668,9 @@ switch ($action) {
                     ->find_one();
                 if ($d) {
                     if ($d['pg_url_payment']) {
+                        if (strcasecmp($d['gateway'], 'paychangu') === 0 && $paychangu_method !== '') {
+                            paychangu_modal_response($d, 'pending', 'You already have a pending payment. Checking that payment; no new request has been sent.');
+                        }
                         r2(getUrl('order/view/') . $d['id'], 'w', Lang::T("You already have unpaid transaction, cancel it or pay it."));
                     } else {
                         if ($gateway == $d['gateway']) {
@@ -746,7 +752,7 @@ switch ($action) {
         if (!$id) {
             r2(getUrl('order/package/') . $d['id'], 'e', Lang::T("Failed to create Transaction.."));
         } else {
-            if ($mbira_method !== '') {
+            if ($paychangu_method !== '') {
                 $d->payment_method = 'Mobile Money';
                 $d->payment_channel = $operator['label'];
                 $d->save();

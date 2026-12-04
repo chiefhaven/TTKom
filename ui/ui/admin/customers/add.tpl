@@ -241,7 +241,11 @@
 
                     if (!oneChecked) {
                         event.preventDefault();
-                        alert('Please choose at least one method notification.');
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Please choose at least one method notification.',
+                            confirmButtonText: 'OK'
+                        });
                         methodSection.focus();
                     }
                 }

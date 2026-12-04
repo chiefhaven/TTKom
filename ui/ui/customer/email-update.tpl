@@ -61,18 +61,25 @@
                     var otp = document.getElementById("otp").value;
 
                     if (email.trim() === "") {
-                        alert("Email Address is required.");
-                        return false; // Prevent form submission
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Email Address is required.',
+                            confirmButtonText: 'OK'
+                        });
+                        return false;
                     }
 
                     if (otp.trim() === "") {
-                        alert("OTP code is required.");
-                        return false; // Prevent form submission
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'OTP code is required.',
+                            confirmButtonText: 'OK'
+                        });
+                        return false;
                     }
 
-                    // Set the phone number value in the hidden field
                     document.getElementById("hidden_email").value = email;
-                    return true; // Allow form submission
+                    return true;
                 }
             </script>
         </div>

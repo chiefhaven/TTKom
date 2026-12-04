@@ -57,6 +57,7 @@
         <div id="qr-reader-results"></div>
         <button id="camera-button">Open Camera</button>
     </div>
+    <script src="../ui/ui/scripts/sweetalert2.all.min.js"></script>
     <script src="qrcode.min.js"></script>
     <script>
         function docReady(fn) {
@@ -105,7 +106,12 @@
                         if(decodedText.startsWith('http')){
                             window.location = decodedText;
                         }else{
-                            alert(decodedText);
+                            Swal.fire({
+                                icon: 'info',
+                                titleText: 'QR Code Result',
+                                text: decodedText,
+                                confirmButtonText: 'OK'
+                            });
                         }
                     }
                 }

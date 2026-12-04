@@ -74,6 +74,52 @@ class Lang
         }
     }
 
+    public static function normalizePhoneNumber($phone)
+    {
+        global $config;
+
+        $phone = trim((string) $phone);
+        if ($phone === '') {
+            return '';
+        }
+
+        $hasPlusPrefix = substr($phone, 0, 1) === '+';
+        $hasInternationalDialPrefix = substr($phone, 0, 2) === '00';
+        $digits = preg_replace('/\D+/', '', $phone);
+        if ($digits === '') {
+            return '';
+        }
+
+        if ($hasInternationalDialPrefix) {
+            $digits = substr($digits, 2);
+        }
+
+        $countryCode = isset($config['country_code_phone'])
+            ? preg_replace('/\D+/', '', (string) $config['country_code_phone'])
+            : '';
+        if ($countryCode === '') {
+            return $digits;
+        }
+
+        if ($hasPlusPrefix || $hasInternationalDialPrefix || strpos($digits, $countryCode) === 0) {
+            if (strpos($digits, $countryCode) !== 0) {
+                return $digits;
+            }
+
+            $nationalNumber = substr($digits, strlen($countryCode));
+            if (substr($nationalNumber, 0, 1) === '0') {
+                $nationalNumber = substr($nationalNumber, 1);
+            }
+            return $countryCode . $nationalNumber;
+        }
+
+        if (substr($digits, 0, 1) === '0') {
+            $digits = substr($digits, 1);
+        }
+
+        return $countryCode . $digits;
+    }
+
     public static function dateFormat($date)
     {
         global $config;

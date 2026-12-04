@@ -46,7 +46,7 @@ switch ($do) {
                             showResult(false, Lang::T('Invalid Username or Password'));
                         }
                     }
-                    _alert(Lang::T('Login Successful'), 'success', "dashboard");
+                    r2(getUrl('dashboard'));
                 } else {
                     _log($username . ' ' . Lang::T('Failed Login'), $d['user_type']);
                     _alert(Lang::T('Invalid Username or Password') . ".", 'danger', "admin");

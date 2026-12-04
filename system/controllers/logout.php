@@ -14,4 +14,7 @@ if (session_status() == PHP_SESSION_NONE) session_start();
 Admin::removeCookie();
 User::removeCookie();
 session_destroy();
-_alert(Lang::T('Logout Successful'), 'warning', "login");
+if (!empty($isApi)) {
+	_alert(Lang::T('Logout Successful'), 'warning', "login");
+}
+r2(getUrl('login'));

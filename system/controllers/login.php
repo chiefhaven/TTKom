@@ -50,7 +50,7 @@ switch ($do) {
                             showResult(false, Lang::T('Invalid Username or Password'));
                         }
                     }
-                    _alert(Lang::T('Login Successful'), 'success', "home");
+                    r2(getUrl('home'));
                 } else {
                     _msglog('e', Lang::T('Invalid Username or Password'));
                     _log($username . ' ' . Lang::T('Failed Login'), 'User');
@@ -337,6 +337,10 @@ switch ($do) {
             } else {
                 $favicon = $UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . 'favicon.default.png';
             }
+
+            $login_logo = str_replace(DIRECTORY_SEPARATOR, '/', $login_logo);
+            $wallpaper = str_replace(DIRECTORY_SEPARATOR, '/', $wallpaper);
+            $favicon = str_replace(DIRECTORY_SEPARATOR, '/', $favicon);
 
             $ui->assign('login_logo', $login_logo);
             $ui->assign('wallpaper', $wallpaper);

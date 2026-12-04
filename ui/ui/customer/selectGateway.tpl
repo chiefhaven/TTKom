@@ -145,7 +145,7 @@
                 <!-- Payment Gateway Form -->
                 <form id="payment-method-form" method="post" action="{Text::url('order/buy/')}{$route2}/{$route3}">
                     <input type="hidden" name="gateway" id="gateway" value="">
-                    <input type="hidden" name="mbira_phone" id="payment-phone" value="">
+                    <input type="hidden" name="paychangu_phone" id="payment-phone" value="">
                     <input type="hidden" name="discount" value="{$discount|escape}">
                     {if $custom == '1' && $amount neq ''}
                         <input type="hidden" name="custom" value="1">
@@ -156,7 +156,7 @@
                         {if $_c['enable_balance'] neq 'no' && $plan['type'] neq 'Balance' && $custom == '' &&
                         $_user['balance'] >= $plan['price'] + $add_cost + $tax}
                             <button type="button" class="payment-card" data-gateway="balance" data-label="{Lang::T('Balance')|escape}">
-                                <span class="payment-card-icon"><i class="fa fa-wallet" aria-hidden="true"></i></span>
+                                <span class="payment-card-icon"><i class="fa fa-credit-card" aria-hidden="true"></i></span>
                                 <strong>{Lang::T('Balance')}</strong>
                                 <small>{Lang::moneyFormat($_user['balance'])}</small>
                             </button>
@@ -188,10 +188,10 @@
                 </div>
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="mbira-phone">{Lang::T('Mobile Money Number')}</label>
-                        <input type="tel" id="mbira-phone" class="form-control" autocomplete="tel" required
+                        <label for="paychangu-phone">{Lang::T('Mobile Money Number')}</label>
+                        <input type="tel" id="paychangu-phone" class="form-control" autocomplete="tel" required
                             data-customer-phone="{$_user['phonenumber']|escape}" aria-describedby="mobile-money-help">
-                        <p class="help-block" id="mobile-money-help">{Lang::T('Enter the number registered for the selected Mobile Money service. Authorize the MbiiraPay payment request on your phone.')}</p>
+                        <p class="help-block" id="mobile-money-help">{Lang::T('Enter the number registered for the selected Mobile Money service. Authorize the PayChangu payment request on your phone.')}</p>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -203,6 +203,38 @@
     </div>
 </div>
 
+<div class="modal fade" id="payment-confirmation-modal" tabindex="-1" role="dialog" aria-labelledby="payment-confirmation-title">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="{Lang::T('Close')|escape}"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">{Lang::T('Mobile Money Payment')}</h4>
+            </div>
+            <div class="modal-body text-center">
+                <div class="payment-confirmation-icon" id="payment-confirmation-icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="3">
+                        <rect x="13" y="3" width="22" height="42" rx="4"></rect>
+                        <path d="M20 9h8M21 38h6M19 23l4 4 7-8"></path>
+                    </svg>
+                </div>
+                <h3 id="payment-confirmation-title">{Lang::T('Sending Payment Request')}</h3>
+                <p id="payment-confirmation-phone"></p>
+                <p id="payment-modal-status" role="status" aria-live="polite"></p>
+                <p class="text-muted" id="payment-confirmation-reference"></p>
+                <p class="help-block" id="payment-confirmation-help">{Lang::T('Keep this window open and authorize the request on your phone. Do not pay again while confirmation is pending.')}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="payment-confirmation-check" class="btn btn-info" disabled>{Lang::T('Check for Payment')}</button>
+                <a id="payment-confirmation-order" href="{Text::url('order/history')}" class="btn btn-default">{Lang::T('View Order')}</a>
+                <a id="payment-confirmation-dashboard" href="{Text::url('home')}" class="btn btn-success" style="display:none">{Lang::T('Go to Dashboard')}</a>
+                <button type="button" class="btn btn-default" data-dismiss="modal">{Lang::T('Close')}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{$app_url}/ui/ui/scripts/paychangu-poll.js"></script>
+<script src="{$app_url}/ui/ui/scripts/payment-modal.js"></script>
 {literal}
 <style>
     .payment-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 18px 0 24px; }
@@ -212,6 +244,9 @@
     .payment-card strong { font-size: 17px; }
     .payment-card small { color: #64748b; }
     .payment-card-icon { font-size: 30px; line-height: 1; }
+    .payment-confirmation-icon { display: flex; align-items: center; justify-content: center; width: 90px; height: 90px; margin: 8px auto 20px; border-radius: 50%; background: #eef6ff; color: #337ab7; }
+    .payment-confirmation-icon.is-paid { color: #148447; background: #eaf8ef; }
+    .payment-confirmation-icon.is-failed { color: #d71920; background: #fff0f1; }
     .payment-card-airtel { border-color: #f4c5ca; background: #fff7f8; }
     .payment-card-airtel .payment-card-icon, .payment-card-airtel strong { color: #d71920; }
     .payment-card-mpamba { border-color: #bfe2cf; background: #f3fcf7; }
@@ -223,13 +258,14 @@
         var form = document.getElementById('payment-method-form');
         var gateway = document.getElementById('gateway');
         var paymentPhone = document.getElementById('payment-phone');
-        var phone = document.getElementById('mbira-phone');
+        var phone = document.getElementById('paychangu-phone');
         var modal = $('#mobile-money-modal');
         document.querySelectorAll('.payment-card').forEach(function (card) {
             card.addEventListener('click', function () {
+                if (window.PayChanguPayment && window.PayChanguPayment.reopen()) return;
                 gateway.value = card.dataset.gateway;
                 paymentPhone.value = '';
-                if (!/^mbira_(airtel|mpamba)$/i.test(gateway.value)) {
+                if (!/^paychangu_(airtel|mpamba)$/i.test(gateway.value)) {
                     form.requestSubmit();
                     return;
                 }
@@ -249,7 +285,7 @@
             event.preventDefault();
             if (!this.reportValidity()) { return; }
             paymentPhone.value = phone.value.trim();
-            form.requestSubmit();
+            window.PayChanguPayment.submit(form, phone.value.trim());
         });
     });
 </script>

@@ -16,6 +16,42 @@ if (isset($routes['1'])) {
 
 $otpPath = $CACHE_PATH . File::pathFixer('/sms/');
 
+if ($_c['sms_otp_registration'] == 'yes') {
+    $UPLOAD_URL_PATH = str_replace($root_path, '', $UPLOAD_PATH);
+    if (!empty($config['login_page_logo']) && file_exists($UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . $config['login_page_logo'])) {
+        $login_logo = $UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . $config['login_page_logo'];
+    } elseif (file_exists($UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . 'login-logo.png')) {
+        $login_logo = $UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . 'login-logo.png';
+    } else {
+        $login_logo = $UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . 'login-logo.default.png';
+    }
+
+    if (!empty($config['login_page_wallpaper']) && file_exists($UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . $config['login_page_wallpaper'])) {
+        $wallpaper = $UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . $config['login_page_wallpaper'];
+    } elseif (file_exists($UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . 'wallpaper.png')) {
+        $wallpaper = $UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . 'wallpaper.png';
+    } else {
+        $wallpaper = $UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . 'wallpaper.default.png';
+    }
+
+    if (!empty($config['login_page_favicon']) && file_exists($UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . $config['login_page_favicon'])) {
+        $favicon = $UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . $config['login_page_favicon'];
+    } elseif (file_exists($UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . 'favicon.png')) {
+        $favicon = $UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . 'favicon.png';
+    } else {
+        $favicon = $UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . 'favicon.default.png';
+    }
+
+    $login_logo = str_replace(DIRECTORY_SEPARATOR, '/', $login_logo);
+    $wallpaper = str_replace(DIRECTORY_SEPARATOR, '/', $wallpaper);
+    $favicon = str_replace(DIRECTORY_SEPARATOR, '/', $favicon);
+
+    $ui->assign('login_logo', $login_logo);
+    $ui->assign('wallpaper', $wallpaper);
+    $ui->assign('favicon', $favicon);
+    $ui->assign('csrf_token', $csrf_token);
+}
+
 switch ($do) {
     case 'post':
         $otp_code = _post('otp_code');
@@ -27,9 +63,18 @@ switch ($do) {
         $address = _post('address');
 
         // Separate phone number input if OTP is required
-        $phone_number = ($config['sms_otp_registration'] == 'yes') ? alphanumeric(_post('phone_number'), "+_.@-") : $username;
+        if ($config['sms_otp_registration'] == 'yes') {
+            $phone_number = Lang::normalizePhoneNumber(_post('phone_number'));
+        } elseif ($_c['registration_username'] == 'phone') {
+            $phone_number = Lang::normalizePhoneNumber($username);
+        } else {
+            $phone_number = $username;
+        }
 
         $msg = '';
+        if ($config['sms_otp_registration'] == 'yes' && $phone_number === '') {
+            $msg .= Lang::T('Please enter a valid phone number') . '<br>';
+        }
         if (Validator::Length($username, 35, 2) == false) {
             $msg .= "Username should be between 3 to 55 characters<br>";
         }
@@ -51,7 +96,7 @@ switch ($do) {
         }
 
         // OTP verification if OTP is enabled
-        if ($_c['sms_otp_registration'] == 'yes') {
+        if ($_c['sms_otp_registration'] == 'yes' && $phone_number !== '') {
             $otpPath .= sha1("$phone_number$db_pass") . ".txt";
             run_hook('validate_otp'); #HOOK
             // Expire after 10 minutes
@@ -173,6 +218,10 @@ switch ($do) {
                     $favicon = $UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . 'favicon.default.png';
                 }
 
+                $login_logo = str_replace(DIRECTORY_SEPARATOR, '/', $login_logo);
+                $wallpaper = str_replace(DIRECTORY_SEPARATOR, '/', $wallpaper);
+                $favicon = str_replace(DIRECTORY_SEPARATOR, '/', $favicon);
+
                 $ui->assign('login_logo', $login_logo);
                 $ui->assign('wallpaper', $wallpaper);
                 $ui->assign('favicon', $favicon);
@@ -193,7 +242,8 @@ switch ($do) {
 
     default:
         if ($_c['sms_otp_registration'] == 'yes') {
-            $phone_number = _post('phone_number');
+            $phoneInput = trim((string) _post('phone_number'));
+            $phone_number = Lang::normalizePhoneNumber($phoneInput);
             if (!empty($phone_number)) {
                 $d = ORM::for_table('tbl_customers')->where('username', $phone_number)->find_one();
                 if ($d) {
@@ -228,6 +278,11 @@ switch ($do) {
                     $ui->assign('customFields', User::getFormCustomField($ui, true));
                     $ui->display('customer/register-otp.tpl');
                 }
+            } else if ($phoneInput !== '') {
+                $ui->assign('notify', Lang::T('Please enter a valid phone number'));
+                $ui->assign('notify_t', 'd');
+                $ui->assign('_title', Lang::T('Register'));
+                $ui->display('customer/register-rotp.tpl');
             } else {
                 $ui->assign('_title', Lang::T('Register'));
                 run_hook('view_otp_register'); #HOOK
@@ -258,6 +313,10 @@ switch ($do) {
             } else {
                 $favicon = $UPLOAD_URL_PATH . DIRECTORY_SEPARATOR . 'favicon.default.png';
             }
+
+            $login_logo = str_replace(DIRECTORY_SEPARATOR, '/', $login_logo);
+            $wallpaper = str_replace(DIRECTORY_SEPARATOR, '/', $wallpaper);
+            $favicon = str_replace(DIRECTORY_SEPARATOR, '/', $favicon);
 
             $ui->assign('login_logo', $login_logo);
             $ui->assign('wallpaper', $wallpaper);

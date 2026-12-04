@@ -82,7 +82,7 @@
                                             class="glyphicon glyphicon-trash"></i> Delete</a>
                                     <a {if $zipExt } href="{Text::url('')}pluginmanager/install/plugin/{$plugin['id']}"
                                             onclick="return ask(this, 'Installing plugin will take some time to complete, do not close the page while it loading to install the plugin')"
-                                        {else} href="#" onclick="alert('PHP ZIP extension is not installed')"
+                                        {else} href="#" onclick="Swal.fire({ icon: 'warning', title: 'PHP ZIP extension is not installed', confirmButtonText: 'OK' }); return false;"
                                         {/if}
                                         style="color: black;" class="btn btn-success"><i
                                             class="glyphicon glyphicon-circle-arrow-down"></i> Install</a>
@@ -117,7 +117,7 @@
                                             class="glyphicon glyphicon-align-left"></i> Source</a>
                                     <a {if $zipExt } href="{Text::url('')}pluginmanager/install/payment/{$pg['id']}"
                                             onclick="return ask(this, 'Installing plugin will take some time to complete, do not close the page while it loading to install the plugin')"
-                                        {else} href="#" onclick="alert('PHP ZIP extension is not available')"
+                                        {else} href="#" onclick="Swal.fire({ icon: 'warning', title: 'PHP ZIP extension is not available', confirmButtonText: 'OK' }); return false;"
                                         {/if}
                                         style="color: black;" class="btn btn-success"><i
                                             class="glyphicon glyphicon-circle-arrow-down"></i> Install</a>
@@ -152,7 +152,7 @@
                                             class="glyphicon glyphicon-align-left"></i> Source</a>
                                     <a {if $zipExt } href="{Text::url('')}pluginmanager/install/device/{$dvc['id']}"
                                             onclick="return ask(this, 'Installing plugin will take some time to complete, do not close the page while it loading to install the plugin')"
-                                        {else} href="#" onclick="alert('PHP ZIP extension is not available')"
+                                        {else} href="#" onclick="Swal.fire({ icon: 'warning', title: 'PHP ZIP extension is not available', confirmButtonText: 'OK' }); return false;"
                                         {/if}
                                         style="color: black;" class="btn btn-success"><i
                                             class="glyphicon glyphicon-circle-arrow-down"></i> Install</a>

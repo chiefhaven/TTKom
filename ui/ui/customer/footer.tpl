@@ -133,7 +133,10 @@
             var listAtts = document.querySelectorAll(`button[type="submit"]`);
             listAtts.forEach(function(el) {
                 if (el.addEventListener) { // all browsers except IE before version 9
-                    el.addEventListener("click", function() {
+                    el.addEventListener("click", function(event) {
+                        if (event.defaultPrevented || (this._swalPending && !this._swalConfirmed)) {
+                            return;
+                        }
                         $(this).html(
                             `<span class="loading"></span>`
                         );
@@ -143,7 +146,10 @@
                     }, false);
                 } else {
                     if (el.attachEvent) { // IE before version 9
-                        el.attachEvent("click", function() {
+                        el.attachEvent("click", function(event) {
+                            if ((event && event.returnValue === false) || (el._swalPending && !el._swalConfirmed)) {
+                                return;
+                            }
                             $(this).html(
                                 `<span class="loading"></span>`
                             );
@@ -160,20 +166,41 @@
         });
 
         function ask(field, text){
-            var txt = field.innerHTML;
-            if (confirm(text)) {
-                setTimeout(() => {
-                    field.innerHTML = field.innerHTML.replace(`<span class="loading"></span>`, txt);
-                    field.removeAttribute("disabled");
-                }, 5000);
+            if (field._swalConfirmed) {
                 return true;
-            } else {
-                setTimeout(() => {
-                    field.innerHTML = field.innerHTML.replace(`<span class="loading"></span>`, txt);
-                    field.removeAttribute("disabled");
-                }, 500);
+            }
+            if (field._swalPending) {
                 return false;
             }
+            var txt = field.innerHTML;
+            field._swalPending = true;
+            Swal.fire({
+                icon: 'warning',
+                titleText: 'Confirm purchase or action',
+                text: text,
+                showCancelButton: true,
+                confirmButtonText: 'Continue',
+                cancelButtonText: 'Cancel',
+                focusCancel: true
+            }).then(function(result) {
+                if (!result.isConfirmed) {
+                    field._swalPending = false;
+                    return;
+                }
+                field._swalConfirmed = true;
+                try {
+                    // Replay the original click to preserve links, form validation and submitter values.
+                    field.click();
+                } finally {
+                    field._swalConfirmed = false;
+                    field._swalPending = false;
+                }
+                setTimeout(function() {
+                    field.innerHTML = txt;
+                    field.removeAttribute('disabled');
+                }, 5000);
+            });
+            return false;
         }
 
         function setCookie(name, value, days) {
