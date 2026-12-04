@@ -46068,3 +46068,7 @@ Stack trace:
 [04-Dec-2026 16:05:05 UTC] PHP Warning:  Undefined array key "HTTP_HOST" in /home/haventec/ttkom.havenplustechnologies.co.mw/config.php on line 3
 [04-Dec-2026 16:10:04 UTC] PHP Warning:  Undefined array key "SERVER_PORT" in /home/haventec/ttkom.havenplustechnologies.co.mw/config.php on line 2
 [04-Dec-2026 16:10:04 UTC] PHP Warning:  Undefined array key "HTTP_HOST" in /home/haventec/ttkom.havenplustechnologies.co.mw/config.php on line 3
+[04-Dec-2026 17:05:03 UTC] PHP Warning:  Undefined array key "SERVER_PORT" in /home/haventec/ttkom.havenplustechnologies.co.mw/config.php on line 2
+[04-Dec-2026 17:05:03 UTC] PHP Warning:  Undefined array key "HTTP_HOST" in /home/haventec/ttkom.havenplustechnologies.co.mw/config.php on line 3
+[04-Dec-2026 17:10:04 UTC] PHP Warning:  Undefined array key "SERVER_PORT" in /home/haventec/ttkom.havenplustechnologies.co.mw/config.php on line 2
+[04-Dec-2026 17:10:04 UTC] PHP Warning:  Undefined array key "HTTP_HOST" in /home/haventec/ttkom.havenplustechnologies.co.mw/config.php on line 3
