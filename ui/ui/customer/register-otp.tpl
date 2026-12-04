@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{$app_url}/ui/ui/styles/bootstrap-4.5.2.min.css">
     <link rel="stylesheet" href="{$app_url}/ui/ui/fonts/font-awesome/css/font-awesome.min.css">
     <link rel="stylesheet" href="{$app_url}/ui/ui/styles/sweetalert2.min.css">
-    <link rel="stylesheet" href="{$app_url}/ui/ui/styles/auth-moon-registration.css">
+    <link rel="stylesheet" href="{$app_url}/ui/ui/styles/auth-moon.css">
     <script src="{$app_url}/ui/ui/scripts/sweetalert2.all.min.js"></script>
 </head>
 
@@ -24,7 +24,7 @@
             });
         </script>
     {/if}
-    <div class="login-fg registration-auth">
+    <div class="login-fg auth-moon-page">
         <div class="container-fluid">
             <div class="row">
                 <div class="col-xl-8 col-lg-7 col-md-12 bg"
