@@ -1,0 +1,19 @@
+<Files *.php>
+    Require all denied
+</Files>
+
+<Files cron.php>
+    Require all granted
+</Files>
+
+<Files api.php>
+    Require all granted
+</Files>
+
+<Files cron_reminder.php>
+    Require all granted
+</Files>
+
+<Files speedtest_backend.php>
+    Require all granted
+</Files>
