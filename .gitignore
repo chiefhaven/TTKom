@@ -36,6 +36,7 @@ system/uploads/**
 !system/uploads/logo*.png
 !system/uploads/wallpaper_*.jpg
 !system/uploads/user.default.jpg
+!system/uploads/notifications.default.json
 system/uploads/sms/**
 !system/uploads/sms/index.html
 system/uploads/system/**
