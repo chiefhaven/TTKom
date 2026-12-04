@@ -75,3 +75,6 @@ docs/**
 !docs/insomnia.rest.json
 !system/uploads/paid.png
 system/uploads/invoices/**
+!system/
+!system/**/
+!system/**/*
