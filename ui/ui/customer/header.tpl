@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="{$app_url}/ui/ui/styles/modern-AdminLTE.min.css">
     <link rel="stylesheet" href="{$app_url}/ui/ui/styles/sweetalert2.min.css" />
     <script src="{$app_url}/ui/ui/scripts/sweetalert2.all.min.js"></script>
-    <link rel="stylesheet" href="{$app_url}/ui/ui/styles/phpnuxbill.customer.css?2026.12.8" />
+    <link rel="stylesheet" href="{$app_url}/ui/ui/styles/phpnuxbill.customer.css?2025.2.4" />
 
     <style>
 
@@ -179,8 +179,6 @@
                 </ul>
             </section>
         </aside>
-
-        <button class="sidebar-backdrop" type="button" data-toggle="push-menu" aria-label="Close navigation"></button>
 
         <div class="content-wrapper">
             <section class="content-header">

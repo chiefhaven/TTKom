@@ -43,66 +43,6 @@ switch ($do) {
                     $d->last_login = date('Y-m-d H:i:s');
                     $d->save();
                     _log($username . ' ' . Lang::T('Login Successful'), 'User', $d['id']);
-                    $homeUrl = getUrl('home');
-                    if (
-                        !$isApi &&
-                        $_app_stage != 'demo' &&
-                        !empty($_SESSION['nux-router']) &&
-                        !empty($_SESSION['nux-ip']) &&
-                        !empty($_SESSION['nux-mac'])
-                    ) {
-                        $routerName = '';
-                        if ($_SESSION['nux-router'] == 'radius') {
-                            $routerName = 'radius';
-                        } else {
-                            $router = ORM::for_table('tbl_routers')->find_one($_SESSION['nux-router']);
-                            if ($router) {
-                                $routerName = $router['name'];
-                            }
-                        }
-
-                        if ($routerName !== '' && $routerName != 'radius') {
-                            $activePlans = ORM::for_table('tbl_user_recharges')
-                                ->where('customer_id', $d['id'])
-                                ->where('status', 'on')
-                                ->where('type', 'Hotspot')
-                                ->where('routers', $routerName)
-                                ->find_many();
-
-                            if (count($activePlans) === 1) {
-                                $plan = ORM::for_table('tbl_plans')->find_one($activePlans[0]['plan_id']);
-                                if ($plan && $plan['type'] == 'Hotspot') {
-                                    if ($_c['hs_auth_method'] == 'hchap') {
-                                        if (!empty($_SESSION['nux-hostname']) && !empty($_SESSION['nux-key'])) {
-                                            $homeUrl = getUrl('home&hchap=true');
-                                        }
-                                    } else {
-                                        try {
-                                            $deviceFile = Package::getDevice($plan);
-                                            if (!is_file($deviceFile)) {
-                                                throw new Exception(Lang::T('Devices Not Found'));
-                                            }
-                                            require_once $deviceFile;
-                                            $deviceName = $plan['device'];
-                                            if (!$deviceName || !class_exists($deviceName)) {
-                                                throw new Exception(Lang::T('Devices Not Found'));
-                                            }
-                                            $device = new $deviceName();
-                                            if (!method_exists($device, 'online_customer') || !method_exists($device, 'connect_customer')) {
-                                                throw new Exception(Lang::T('Device does not support Hotspot login'));
-                                            }
-                                            if (!$device->online_customer($d, $routerName)) {
-                                                $device->connect_customer($d, $_SESSION['nux-ip'], $_SESSION['nux-mac'], $routerName);
-                                            }
-                                        } catch (Exception $e) {
-                                            _log($username . ' Automatic Hotspot login failed: ' . $e->getMessage(), 'User', $d['id']);
-                                            _msglog('e', Lang::T('Failed to connect to device'));
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                     if ($isApi) {
                         if ($token) {
                             showResult(true, Lang::T('Login Successful'), ['token' => "u." . $token]);
@@ -110,7 +50,7 @@ switch ($do) {
                             showResult(false, Lang::T('Invalid Username or Password'));
                         }
                     }
-                    r2($homeUrl);
+                    r2(getUrl('home'));
                 } else {
                     _msglog('e', Lang::T('Invalid Username or Password'));
                     _log($username . ' ' . Lang::T('Failed Login'), 'User');
